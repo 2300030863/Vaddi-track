@@ -1,5 +1,5 @@
 @import 'tailwindcss';
-@source "../../server/src/shared.js";
+@source "./shared.js";
 @custom-variant dark (&:where(.dark, .dark *));
 
 :root { --c-navy: #1f4e79; --c-green: #10b981; --c-grid: #e2e8f0; --c-axis: #64748b; --c-tip: #ffffff; }

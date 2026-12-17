@@ -7,7 +7,7 @@ export default defineConfig({
   plugins: [react(), tailwindcss()],
   resolve: {
     alias: {
-      '@vadditrack/shared': fileURLToPath(new URL('../server/src/shared.js', import.meta.url)),
+      '@vadditrack/shared': fileURLToPath(new URL('./src/shared.js', import.meta.url)),
     },
   },
   server: { proxy: { '/api': 'http://localhost:5000' } },
