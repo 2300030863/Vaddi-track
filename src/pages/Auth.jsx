@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
+import { Link } from 'react-router-dom';
 import { ArrowLeft, Calendar, CheckCircle2, Eye, EyeOff, KeyRound, Lock, Mail, MapPin, Phone, ShieldCheck, Sparkles, TrendingUp, User } from 'lucide-react';
 import { api } from '../lib.js';
 import { useToast } from '../ui.jsx';
@@ -108,8 +109,8 @@ function strengthScore(pw) {
   return s;
 }
 
-export default function Auth({ onSignIn }) {
-  const [mode, setMode] = useState('login'); // 'login' | 'register' | 'forgot'
+export default function Auth({ onSignIn, initialMode = 'login' }) {
+  const [mode, setMode] = useState(initialMode); // 'login' | 'register' | 'forgot'
   const [regStep, setRegStep] = useState('details'); // 'details' | 'otp' | 'security'
   const [forgotStep, setForgotStep] = useState('email'); // 'email' | 'otp' | 'reset'
   const [form, setForm] = useState({
@@ -121,6 +122,12 @@ export default function Auth({ onSignIn }) {
   const [cooldown, setCooldown] = useState(0);
   const [busy, setBusy] = useState(false);
   const toast = useToast();
+
+  useEffect(() => {
+    setMode(initialMode);
+    setRegStep('details');
+    setForgotStep('email');
+  }, [initialMode]);
 
   useEffect(() => {
     if (cooldown <= 0) return;
@@ -276,13 +283,13 @@ export default function Auth({ onSignIn }) {
         <div className="pointer-events-none absolute -right-28 -bottom-28 size-96 rounded-full bg-sky-500/15 blur-3xl" />
         <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(rgba(255,255,255,0.06)_1px,transparent_1px)] [background-size:24px_24px]" />
 
-        <div className="relative z-10 flex items-center gap-3">
+        <Link to="/" className="relative z-10 flex items-center gap-3">
           <div className="flex size-11 items-center justify-center rounded-2xl bg-gradient-to-br from-emerald-400 to-emerald-600 text-xl font-extrabold text-white shadow-lg shadow-emerald-500/30">₹</div>
           <div>
             <span className="text-xl font-extrabold tracking-tight">VaddiTrack</span>
             <p className="text-xs text-emerald-300/90">Indian Interest &amp; Money Manager</p>
           </div>
-        </div>
+        </Link>
 
         <div className="relative z-10 my-auto max-w-md py-10">
           <h2 className="text-4xl leading-[1.15] font-extrabold tracking-tight">
@@ -327,6 +334,11 @@ export default function Auth({ onSignIn }) {
       {/* Right Auth Panel — centered vertically & horizontally */}
       <div className="flex flex-col items-center justify-center bg-slate-50 p-3.5 sm:p-10 dark:bg-slate-950">
         <div className="w-full max-w-[420px] rounded-2xl border border-slate-200/90 bg-white p-5 shadow-lg shadow-slate-200/60 sm:p-8 dark:border-slate-800 dark:bg-slate-900 dark:shadow-black/30">
+          <div className="mb-4 flex items-center justify-between">
+            <Link to="/" className="inline-flex items-center gap-1.5 text-xs font-semibold text-slate-500 transition hover:text-[#0b2a4a] dark:text-slate-400 dark:hover:text-white">
+              <ArrowLeft className="size-3.5" /> Back to Home
+            </Link>
+          </div>
           <div className="mb-6 flex items-center gap-3 lg:hidden">
             <div className="flex size-10 items-center justify-center rounded-xl bg-gradient-to-br from-emerald-500 to-emerald-700 text-lg font-extrabold text-white shadow-md shadow-emerald-600/25">₹</div>
             <div>

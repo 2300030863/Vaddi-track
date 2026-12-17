@@ -3,6 +3,7 @@ import { NavLink, Navigate, Route, Routes, useLocation } from 'react-router-dom'
 import { LayoutDashboard, PlusCircle, Users, ArrowLeftRight, Wallet, Calculator, FileText, Settings, Menu, Moon, Sun, LogOut, Lock, KeyRound, X } from 'lucide-react';
 import { api, store } from './lib.js';
 import { Spinner, ToastContext } from './ui.jsx';
+import Home from './pages/Home.jsx';
 import Auth from './pages/Auth.jsx';
 import AddTransaction from './pages/AddTransaction.jsx';
 import { People, Person } from './pages/People.jsx';
@@ -176,8 +177,11 @@ export default function App() {
     <ToastContext.Provider value={toast}>
       {checking ? <Spinner /> : !user ? (
         <Routes>
-          <Route path="/login" element={<Auth onSignIn={signIn} />} />
-          <Route path="*" element={<Navigate to="/login" replace />} />
+          <Route path="/" element={<Home />} />
+          <Route path="/home" element={<Home />} />
+          <Route path="/login" element={<Auth onSignIn={signIn} initialMode="login" />} />
+          <Route path="/register" element={<Auth onSignIn={signIn} initialMode="register" />} />
+          <Route path="*" element={<Navigate to="/" replace />} />
         </Routes>
       ) : locked ? <PinLockScreen user={user} onUnlock={unlockApp} onSignOut={signOut} /> : (
         <div className="min-h-dvh">
@@ -263,6 +267,7 @@ export default function App() {
                   <Route path="/" element={<Dashboard />} />
                   <Route path="/home" element={<Dashboard />} />
                   <Route path="/login" element={<Navigate to="/" replace />} />
+                  <Route path="/register" element={<Navigate to="/" replace />} />
                   <Route path="/add" element={<AddTransaction />} />
                   <Route path="/people" element={<People />} />
                   <Route path="/people/:id" element={<Person />} />
