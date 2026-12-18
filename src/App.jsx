@@ -152,6 +152,9 @@ export default function App() {
   }, []); // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => { setMenu(false); window.scrollTo(0, 0); }, [location.pathname]);
 
+  const currentNav = NAV.find(([to]) => (to === '/' ? location.pathname === '/' || location.pathname === '/home' : location.pathname.startsWith(to)));
+  const currentLabel = currentNav ? (currentNav[1] === 'Interest Calculator' ? 'Calculator' : currentNav[1] === 'Add Transaction' ? 'Add' : currentNav[1]) : 'Dashboard';
+
   const topLink = ([to, label, Icon]) => {
     const short = label === 'Interest Calculator' ? 'Calculator' : label === 'Add Transaction' ? 'Add' : label;
     return (
@@ -159,7 +162,7 @@ export default function App() {
         key={to}
         to={to}
         end={to === '/'}
-        className={({ isActive }) => `flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-medium whitespace-nowrap transition-all xl:text-[13px] ${isActive ? 'bg-emerald-500/15 text-emerald-700 ring-1 ring-emerald-500/30 dark:bg-emerald-400/15 dark:text-emerald-300 dark:ring-emerald-400/30' : 'text-slate-600 hover:bg-slate-900/5 hover:text-slate-900 dark:text-slate-300 dark:hover:bg-white/10 dark:hover:text-white'}`}
+        className={({ isActive }) => `flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-medium whitespace-nowrap transition-all xl:text-[13px] ${isActive ? 'bg-gradient-to-r from-emerald-500/20 to-teal-500/20 text-emerald-700 ring-1 ring-emerald-500/40 dark:text-emerald-300 dark:ring-emerald-400/40' : 'text-slate-600 hover:bg-slate-900/5 hover:text-slate-900 dark:text-slate-300 dark:hover:bg-white/10 dark:hover:text-white'}`}
       >
         <Icon className="size-3.5 shrink-0 opacity-80 xl:size-4" />
         <span>{short}</span>
@@ -167,11 +170,22 @@ export default function App() {
     );
   };
 
-  const mobileLink = ([to, label, Icon]) => (
-    <NavLink key={to} to={to} end={to === '/'} onClick={() => setMenu(false)} className={({ isActive }) => `flex min-h-11 items-center gap-3 rounded-xl px-3.5 text-sm font-medium transition-all ${isActive ? 'bg-emerald-600 text-white shadow-sm' : 'text-slate-700 hover:bg-slate-100 dark:text-slate-200 dark:hover:bg-white/10'}`}>
-      <Icon className="size-[18px] shrink-0" />{label}
-    </NavLink>
-  );
+  const mobileLink = ([to, label, Icon]) => {
+    const short = label === 'Interest Calculator' ? 'Calculator' : label === 'Add Transaction' ? 'Add' : label;
+    return (
+      <NavLink key={to} to={to} end={to === '/'} onClick={() => setMenu(false)} className={({ isActive }) => `flex min-h-11 items-center justify-between gap-2 rounded-xl px-3 text-sm font-medium transition-all ${isActive ? 'bg-gradient-to-r from-emerald-500/20 to-teal-500/15 text-emerald-700 ring-1 ring-emerald-500/40 dark:text-emerald-300 dark:ring-emerald-400/40' : 'text-slate-700 hover:bg-slate-900/5 dark:text-slate-200 dark:hover:bg-white/10'}`}>
+        {({ isActive }) => (
+          <>
+            <span className="flex items-center gap-2.5 whitespace-nowrap">
+              <Icon className="size-4 shrink-0" />
+              <span>{short}</span>
+            </span>
+            {isActive && <span className="size-2 shrink-0 rounded-full bg-emerald-400 shadow-[0_0_8px_rgba(52,211,153,0.9)]" />}
+          </>
+        )}
+      </NavLink>
+    );
+  };
 
   return (
     <ToastContext.Provider value={toast}>
@@ -185,38 +199,19 @@ export default function App() {
         </Routes>
       ) : locked ? <PinLockScreen user={user} onUnlock={unlockApp} onSignOut={signOut} /> : (
         <div className="min-h-dvh">
-          {/* Mobile Slide-Over Drawer */}
-          {menu && <div className="no-print fixed inset-0 z-30 bg-slate-950/50 backdrop-blur-xs lg:hidden" onClick={() => setMenu(false)} />}
-          <aside className={`no-print fixed inset-y-0 left-0 z-40 flex w-64 flex-col gap-1.5 overflow-y-auto border-r border-white/40 bg-white/85 p-4 backdrop-blur-2xl transition-transform duration-200 lg:hidden dark:border-slate-800 dark:bg-slate-950/90 ${menu ? 'translate-x-0' : 'invisible -translate-x-full'}`}>
-            <div className="mb-4 flex items-center justify-between px-1">
-              <div className="flex items-center gap-2.5 text-lg font-extrabold tracking-tight text-[#0b2a4a] dark:text-white">
-                <span className="flex size-9 items-center justify-center rounded-xl bg-emerald-600 text-white shadow-sm">₹</span>
-                <span>VaddiTrack</span>
-              </div>
-              <button className="rounded-lg p-2 text-slate-500 hover:bg-slate-100 dark:text-slate-300 dark:hover:bg-white/10" onClick={() => setMenu(false)} aria-label="Close menu"><X className="size-5" /></button>
-            </div>
-            <div className="flex flex-1 flex-col gap-1">{NAV.map(mobileLink)}</div>
-            <div className="mt-auto border-t border-slate-200/70 pt-4 dark:border-slate-800">
-              <div className="mb-2 flex items-center gap-2.5 px-2">
-                <div className="flex size-8 shrink-0 items-center justify-center rounded-full bg-emerald-500/15 text-xs font-bold text-emerald-700 dark:text-emerald-300">
-                  {(user.name || 'U')[0].toUpperCase()}
-                </div>
-                <p className="truncate text-sm font-medium text-slate-700 dark:text-slate-200">{user.name}</p>
-              </div>
-              {user.hasSecurityPin && (
-                <button className="flex min-h-11 w-full cursor-pointer items-center gap-3 rounded-xl px-3.5 text-sm font-medium text-slate-600 transition hover:bg-slate-100 dark:text-slate-300 dark:hover:bg-white/10" onClick={lockApp}><Lock className="size-[18px]" />Lock app</button>
-              )}
-              <button className="flex min-h-11 w-full cursor-pointer items-center gap-3 rounded-xl px-3.5 text-sm font-medium text-slate-600 transition hover:bg-slate-100 dark:text-slate-300 dark:hover:bg-white/10" onClick={signOut}><LogOut className="size-[18px]" />Sign out</button>
-            </div>
-          </aside>
-
           {/* Floating Pill Glassmorphic Navigation Bar */}
-          <header className="no-print sticky top-3 z-20 mx-auto max-w-7xl px-3 pt-[env(safe-area-inset-top)] sm:px-6">
-            <div className="flex items-center justify-between gap-2 rounded-full border border-white/70 bg-white/65 px-3 py-1.5 shadow-[0_8px_30px_rgba(15,23,42,0.08)] backdrop-blur-xl dark:border-white/15 dark:bg-slate-900/75 dark:shadow-[0_8px_32px_rgba(0,0,0,0.45)]">
-              <NavLink to="/" className="flex shrink-0 items-center gap-2 pl-1 font-extrabold tracking-tight text-[#0b2a4a] dark:text-white">
-                <span className="flex size-8 items-center justify-center rounded-full bg-gradient-to-br from-emerald-500 to-emerald-700 text-sm font-extrabold text-white shadow-sm">₹</span>
-                <span className="text-sm font-bold xl:text-base">VaddiTrack</span>
-              </NavLink>
+          <header className="no-print sticky top-3 z-30 mx-auto max-w-7xl px-3 pt-[env(safe-area-inset-top)] sm:px-6">
+            <div className="flex items-center justify-between gap-2 rounded-full border border-white/70 bg-white/65 px-3 py-1.5 shadow-[0_8px_30px_rgba(15,23,42,0.08)] ring-1 ring-emerald-500/15 backdrop-blur-xl dark:border-white/15 dark:bg-slate-900/75 dark:shadow-[0_8px_32px_rgba(0,0,0,0.45)]">
+              <div className="flex min-w-0 items-center gap-2">
+                <NavLink to="/" className="flex shrink-0 items-center gap-2 pl-0.5 font-extrabold tracking-tight text-[#0b2a4a] dark:text-white">
+                  <span className="flex size-8 items-center justify-center rounded-full bg-gradient-to-br from-emerald-500 to-emerald-700 text-sm font-extrabold text-white shadow-sm">₹</span>
+                  <span className="text-sm font-bold xl:text-base">VaddiTrack</span>
+                </NavLink>
+                <span className="inline-flex items-center gap-1.5 truncate rounded-full bg-emerald-500/10 px-2.5 py-0.5 text-[11px] font-semibold text-emerald-700 ring-1 ring-emerald-500/25 lg:hidden dark:bg-emerald-400/10 dark:text-emerald-300 dark:ring-emerald-400/25">
+                  <span className="size-1.5 shrink-0 rounded-full bg-emerald-400" />
+                  <span className="truncate">{currentLabel}</span>
+                </span>
+              </div>
 
               <nav className="hidden items-center gap-0.5 lg:flex xl:gap-1" aria-label="Main navigation">
                 {NAV.map(topLink)}
@@ -251,16 +246,46 @@ export default function App() {
                 </button>
                 <button
                   className="flex size-9 cursor-pointer items-center justify-center rounded-full border border-slate-200/70 bg-slate-100/80 text-slate-700 transition hover:bg-white lg:hidden dark:border-white/10 dark:bg-white/10 dark:text-slate-200 dark:hover:bg-white/15"
-                  onClick={() => setMenu(true)}
-                  aria-label="Open menu"
+                  onClick={() => setMenu((m) => !m)}
+                  aria-label={menu ? 'Close menu' : 'Open menu'}
                 >
-                  <Menu className="size-4" />
+                  {menu ? <X className="size-4" /> : <Menu className="size-4" />}
                 </button>
               </div>
             </div>
+
+            {/* Mobile Top Dropdown Menu */}
+            {menu && (
+              <>
+                <div className="fixed inset-0 -z-10 bg-slate-950/35 backdrop-blur-xs lg:hidden" onClick={() => setMenu(false)} />
+                <div className="animate-fade-up mt-2 rounded-2xl border border-white/70 bg-white/85 p-3 shadow-[0_12px_36px_rgba(15,23,42,0.14)] backdrop-blur-2xl lg:hidden dark:border-white/15 dark:bg-slate-900/90 dark:shadow-[0_12px_36px_rgba(0,0,0,0.55)]">
+                  <div className="grid grid-cols-2 gap-1.5">
+                    {NAV.map(mobileLink)}
+                  </div>
+                  <div className="mt-3 flex items-center justify-between gap-2 border-t border-slate-200/70 pt-3 dark:border-white/10">
+                    <div className="flex min-w-0 items-center gap-2">
+                      <span className="flex size-7 shrink-0 items-center justify-center rounded-full bg-emerald-500/15 text-xs font-bold text-emerald-700 dark:text-emerald-300">
+                        {(user.name || 'U')[0].toUpperCase()}
+                      </span>
+                      <span className="truncate text-xs font-semibold text-slate-700 dark:text-slate-200">{user.name}</span>
+                    </div>
+                    <div className="flex shrink-0 items-center gap-1.5">
+                      {user.hasSecurityPin && (
+                        <button className="inline-flex cursor-pointer items-center gap-1 rounded-full border border-slate-200/80 px-2.5 py-1.5 text-xs font-semibold text-slate-600 dark:border-white/10 dark:text-slate-300" onClick={lockApp}>
+                          <Lock className="size-3.5" /> Lock
+                        </button>
+                      )}
+                      <button className="inline-flex cursor-pointer items-center gap-1 rounded-full border border-rose-200/80 bg-rose-50/70 px-2.5 py-1.5 text-xs font-semibold text-rose-600 dark:border-rose-500/20 dark:bg-rose-950/40 dark:text-rose-400" onClick={signOut}>
+                        <LogOut className="size-3.5" /> Sign out
+                      </button>
+                    </div>
+                  </div>
+                </div>
+              </>
+            )}
           </header>
 
-          <main className="mx-auto max-w-7xl px-3.5 pt-5 pb-28 sm:p-6 lg:pb-10">
+          <main className="mx-auto max-w-7xl px-3.5 pt-5 pb-10 sm:p-6">
             <ErrorBoundary>
               <Suspense fallback={<Spinner />}>
                 <Routes>
@@ -282,16 +307,6 @@ export default function App() {
               </Suspense>
             </ErrorBoundary>
           </main>
-
-          <nav className="no-print fixed inset-x-3 bottom-[max(0.5rem,env(safe-area-inset-bottom))] z-20 grid grid-cols-5 rounded-full border border-white/70 bg-white/75 px-1.5 py-1 shadow-[0_8px_30px_rgba(15,23,42,0.12)] backdrop-blur-xl lg:hidden dark:border-white/15 dark:bg-slate-900/80 dark:shadow-[0_8px_32px_rgba(0,0,0,0.5)]">
-            {TABS.map(([to, label, Icon]) => (
-              <NavLink key={to} to={to} end={to === '/'} className={({ isActive }) => `flex min-h-12 flex-col items-center justify-center gap-0.5 rounded-full text-[11px] font-semibold transition ${isActive ? 'text-emerald-700 dark:text-emerald-300' : 'text-slate-500 dark:text-slate-400'}`}>
-                {to === '/add' ? <span className="flex size-9 items-center justify-center rounded-full bg-gradient-to-br from-emerald-500 to-emerald-700 text-white shadow-md shadow-emerald-600/30"><Icon className="size-5" /></span> : <Icon className="size-[18px]" />}
-                {to !== '/add' && label}
-              </NavLink>
-            ))}
-            <button className="flex min-h-12 cursor-pointer flex-col items-center justify-center gap-0.5 rounded-full text-[11px] font-semibold text-slate-500 dark:text-slate-400" onClick={() => setMenu(true)}><Menu className="size-[18px]" />More</button>
-          </nav>
         </div>
       )}
       <div className="no-print pointer-events-none fixed inset-x-0 top-3 z-[60] flex flex-col items-center gap-2 px-3" aria-live="polite">
